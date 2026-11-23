@@ -1,6 +1,14 @@
 import { CLAVES, eliminar, leer, guardar } from '../utils/storage'
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081/api/v1'
+const API_VERSION_PATH = '/api/v1'
+const DEFAULT_API_URL = 'http://18.214.80.17:8081/api/v1'
+const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+
+export const API_URL = configuredApiUrl
+  ? configuredApiUrl.endsWith(API_VERSION_PATH)
+    ? configuredApiUrl
+    : `${configuredApiUrl}${API_VERSION_PATH}`
+  : DEFAULT_API_URL
 
 let accessToken = null
 let refreshInProgress = null

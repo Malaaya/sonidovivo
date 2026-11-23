@@ -43,6 +43,10 @@ describe('servicio de autenticación API', () => {
     vi.unstubAllGlobals()
   })
 
+  it('usa una URL base de API que termina en /api/v1', () => {
+    expect(API_URL).toMatch(/\/api\/v1$/)
+  })
+
   it('inicia sesión con correo y guarda solo el refresh token', async () => {
     fetch.mockResolvedValueOnce(respuesta(respuestaAuth('access-1', 'refresh-1')))
 

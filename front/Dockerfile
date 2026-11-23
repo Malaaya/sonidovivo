@@ -5,7 +5,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 # La URL del backend queda escrita en el build.
-ARG VITE_API_URL=http://localhost:8081/api/v1
+ARG VITE_API_URL=http://18.214.80.17:8081/api/v1
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
