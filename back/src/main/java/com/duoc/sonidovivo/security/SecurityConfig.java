@@ -101,6 +101,8 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET,
+                                "/productos", "/productos/**",
+                                "/categorias", "/categorias/**",
                                 "/api/v1/productos", "/api/v1/productos/**",
                                 "/api/v1/categorias", "/api/v1/categorias/**")
                         .permitAll()
@@ -114,11 +116,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/boletas")
                         .hasRole("CLIENTE")
                         .requestMatchers("/api/v1/boletas/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/productos/**", "/api/v1/categorias/**")
+                        .requestMatchers(HttpMethod.POST,
+                                "/productos/**", "/categorias/**",
+                                "/api/v1/productos/**", "/api/v1/categorias/**")
                         .hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/productos/**", "/api/v1/categorias/**")
+                        .requestMatchers(HttpMethod.PUT,
+                                "/productos/**", "/categorias/**",
+                                "/api/v1/productos/**", "/api/v1/categorias/**")
                         .hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/**", "/api/v1/categorias/**")
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/productos/**", "/categorias/**",
+                                "/api/v1/productos/**", "/api/v1/categorias/**")
                         .hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
