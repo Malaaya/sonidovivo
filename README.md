@@ -99,6 +99,27 @@ Si aparece un error de contraseña de MySQL (`Access denied`), puede deberse a q
 
 Si quieres modificar el código o ejecutar las pruebas, consulta la guía del [frontend](./front/README.md). El proyecto también incluye el backend en `back/`.
 
+## Dos formas de ejecutar
+
+### Local (Docker)
+
+1. Crea `.env` desde `.env.example` (`Copy-Item .env.example .env` en PowerShell o `cp .env.example .env` en una terminal compatible).
+2. Genera una clave con `openssl rand -base64 32` y pega el resultado como valor de `JWT_SECRET` en `.env`.
+3. Inicia los servicios:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+   Abre la tienda en http://localhost (usa `localhost`, no `127.0.0.1`, por la configuración CORS). La API local está en http://localhost:8081/api/v1.
+
+### AWS
+
+- **Tienda:** http://sonidovivo-front.s3-website-us-east-1.amazonaws.com
+- **API:** http://18.214.80.17:8081/api/v1
+
+La instancia EC2 que ejecuta la API debe estar encendida. La base de datos local y la de AWS son distintas; sus datos no se comparten.
+
 ## Configuración para despliegue
 
 En producción, configura el backend con `SPRING_PROFILES_ACTIVE=prod` y una URL JDBC de Amazon RDS en `DB_URL`, por ejemplo `jdbc:mysql://<HOST_DB>:3306/sonidovivo`. También puedes definir solo `HOST_DB`; el perfil `prod` compone la URL con ese host. Mantén `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` como variables seguras del servidor, no en el repositorio ni en el artefacto.
