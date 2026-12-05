@@ -10,14 +10,13 @@
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 body {
+  margin: 0;
   background-color: #f1f5f9;
   color: var(--text-dark);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 /* encabezado de pagina y barra de navegacion */ 
@@ -30,7 +29,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 3rem;
+  padding: 1rem clamp(1rem, 3vw, 3rem);
   gap: 1.5rem;
 }
 
@@ -103,7 +102,7 @@ body {
 /* bamnner hero */
 .hero-static-banner {
   min-height: 300px;
-  padding: 3rem;
+  padding: 3rem clamp(1rem, 5vw, 3rem);
   display: flex;
   align-items: center;
   background: linear-gradient(90deg, rgba(11,15,25,0.92) 0%, rgba(11,15,25,0.65) 55%, rgba(233,30,99,0.3) 100%), url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1400&auto=format&fit=crop&q=80') center/cover no-repeat;
@@ -299,7 +298,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2.5rem;
-  padding: 0 3rem;
+  padding: 0 clamp(1rem, 3vw, 3rem);
   position: relative;
 }
 

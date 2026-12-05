@@ -1,14 +1,8 @@
+import axios from 'axios'
 import { CLAVES, eliminar, leer, guardar } from '../utils/storage'
 
-const API_VERSION_PATH = '/api/v1'
-const DEFAULT_API_URL = 'http://18.214.80.17:8081/api/v1'
-const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
-
-export const API_URL = configuredApiUrl
-  ? configuredApiUrl.endsWith(API_VERSION_PATH)
-    ? configuredApiUrl
-    : `${configuredApiUrl}${API_VERSION_PATH}`
-  : DEFAULT_API_URL
+export const API_URL = import.meta.env.VITE_API_URL
+const apiClient = axios.create({ baseURL: API_URL })
 
 let accessToken = null
 let refreshInProgress = null
@@ -23,31 +17,40 @@ export class ApiError extends Error {
   }
 }
 
-async function leerRespuesta(response) {
-  const text = await response.text()
-  if (!text) return null
+function leerRespuesta(data, status) {
+  if (data == null || data === '') return null
+  if (typeof data !== 'string') return data
 
   try {
-    return JSON.parse(text)
+    return JSON.parse(data)
   } catch {
-    throw new ApiError('El servidor devolvió una respuesta inválida.', response.status)
+    throw new ApiError('El servidor devolvió una respuesta inválida.', status)
   }
 }
 
 async function enviar(path, { method = 'GET', body, token } = {}) {
-  const headers = new Headers()
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-
-  let response
+  const headers = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    const response = await apiClient.request({
+      url: path,
       method,
+      data: body,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
     })
+    return leerRespuesta(response.data, response.status)
   } catch (error) {
-    if (error instanceof TypeError) {
+    if (error?.response) {
+      const { status, data: responseData } = error.response
+      const data = leerRespuesta(responseData, status)
+      throw new ApiError(
+        data?.mensaje || `La solicitud falló (${status}).`,
+        status,
+        data?.detalles,
+      )
+    }
+    if (axios.isAxiosError(error) && !error.response) {
       throw new Error(
         'No se pudo conectar con el servidor. Verifica que el backend esté ejecutándose.',
         { cause: error },
@@ -55,16 +58,6 @@ async function enviar(path, { method = 'GET', body, token } = {}) {
     }
     throw error
   }
-
-  const data = await leerRespuesta(response)
-  if (!response.ok) {
-    throw new ApiError(
-      data?.mensaje || `La solicitud falló (${response.status}).`,
-      response.status,
-      data?.detalles,
-    )
-  }
-  return data
 }
 
 function guardarTokens(respuesta) {

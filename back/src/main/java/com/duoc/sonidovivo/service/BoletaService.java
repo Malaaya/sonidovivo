@@ -40,33 +40,29 @@ public class BoletaService {
         boleta.setNumero(generarNumero());
         boleta.setDetalles(new ArrayList<>());
 
-        int total = 0;
-
-        for (DetalleBoletaRequest item : request.items()) {
-            Producto producto = productoRepository.findById(item.productoId())
-                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
-                            "El producto con id " + item.productoId() + " no existe"));
-
-            if (producto.getStock() < item.cantidad()) {
-                throw new ApiException(HttpStatus.CONFLICT,
-                        "No hay stock suficiente para el producto " + producto.getNombre());
-            }
-
-            producto.setStock(producto.getStock() - item.cantidad());
-            productoRepository.save(producto);
-
-            DetalleBoleta detalle = new DetalleBoleta();
-            detalle.setBoleta(boleta);
-            detalle.setProducto(producto);
-            detalle.setCantidad(item.cantidad());
-            detalle.setPrecioUnitario(producto.getPrecio());
-            boleta.getDetalles().add(detalle);
-            total += detalle.getSubtotal();
-        }
-
-        boleta.setTotal(total);
+        aplicarItems(boleta, request.items());
         Boleta guardada = boletaRepository.save(boleta);
         return BoletaResponse.desde(guardada);
+    }
+
+    @Transactional
+    public BoletaResponse actualizar(Long id, BoletaRequest request) {
+        if (request.items() == null || request.items().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "La boleta debe incluir al menos un producto");
+        }
+
+        Boleta boleta = buscar(id);
+        reponerStock(boleta);
+        boleta.getDetalles().clear();
+        aplicarItems(boleta, request.items());
+        return BoletaResponse.desde(boleta);
+    }
+
+    @Transactional
+    public void anular(Long id) {
+        Boleta boleta = buscar(id);
+        reponerStock(boleta);
+        boletaRepository.delete(boleta);
     }
 
     public List<BoletaResponse> listar() {
@@ -103,5 +99,42 @@ public class BoletaService {
             numero = "BV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         } while (boletaRepository.existsByNumero(numero));
         return numero;
+    }
+
+    private void aplicarItems(Boleta boleta, List<DetalleBoletaRequest> items) {
+        int total = 0;
+        for (DetalleBoletaRequest item : items) {
+            Producto producto = productoRepository.findById(item.productoId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
+                            "El producto con id " + item.productoId() + " no existe"));
+
+            if (producto.getStock() < item.cantidad()) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "No hay stock suficiente para el producto " + producto.getNombre());
+            }
+
+            producto.setStock(producto.getStock() - item.cantidad());
+            DetalleBoleta detalle = new DetalleBoleta();
+            detalle.setBoleta(boleta);
+            detalle.setProducto(producto);
+            detalle.setCantidad(item.cantidad());
+            detalle.setPrecioUnitario(producto.getPrecio());
+            boleta.getDetalles().add(detalle);
+            total += detalle.getSubtotal();
+        }
+        boleta.setTotal(total);
+    }
+
+    private void reponerStock(Boleta boleta) {
+        for (DetalleBoleta detalle : boleta.getDetalles()) {
+            Producto producto = detalle.getProducto();
+            producto.setStock(producto.getStock() + detalle.getCantidad());
+        }
+    }
+
+    private Boleta buscar(Long id) {
+        return boletaRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                        "Boleta no encontrada con id " + id));
     }
 }

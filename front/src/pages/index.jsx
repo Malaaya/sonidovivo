@@ -14,7 +14,7 @@ export default function Index() {
         className="hero-static-banner"
         style={{
           minHeight: '200px',
-          padding: '1.2rem 3rem',
+          padding: '1.2rem clamp(1rem, 5vw, 3rem)',
           display: 'flex',
           alignItems: 'center',
           background:

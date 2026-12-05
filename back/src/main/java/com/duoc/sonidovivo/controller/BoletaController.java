@@ -12,9 +12,11 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -57,5 +59,22 @@ public class BoletaController {
     public BoletaResponse obtener(@PathVariable Long id,
             @AuthenticationPrincipal Usuario usuario) {
         return boletaService.obtener(id, usuario);
+    }
+
+    @PutMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Actualizar boleta", description = "Reemplaza los productos de una boleta y valida el stock. Solo ADMIN.")
+    public BoletaResponse actualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody BoletaRequest request) {
+        return boletaService.actualizar(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Anular boleta", description = "Elimina la boleta y repone el stock de sus productos. Solo ADMIN.")
+    public void anular(@PathVariable Long id) {
+        boletaService.anular(id);
     }
 }

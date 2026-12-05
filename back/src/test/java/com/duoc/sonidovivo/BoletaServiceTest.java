@@ -9,6 +9,7 @@ import com.duoc.sonidovivo.model.Producto;
 import com.duoc.sonidovivo.model.Rol;
 import com.duoc.sonidovivo.model.Usuario;
 import com.duoc.sonidovivo.repository.CategoriaRepository;
+import com.duoc.sonidovivo.repository.BoletaRepository;
 import com.duoc.sonidovivo.repository.ProductoRepository;
 import com.duoc.sonidovivo.repository.UsuarioRepository;
 import com.duoc.sonidovivo.service.BoletaService;
@@ -29,6 +30,9 @@ class BoletaServiceTest {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private BoletaRepository boletaRepository;
 
     @Autowired
     private CategoriaRepository categoriaRepository;
@@ -71,5 +75,46 @@ class BoletaServiceTest {
         assertThat(respuesta.total()).isEqualTo(400000);
         assertThat(respuesta.items()).hasSize(1);
         assertThat(productoRepository.findById(guitarra.getId()).orElseThrow().getStock()).isEqualTo(3);
+    }
+
+    @Test
+    void actualizarYAnularBoletaReponenYDescuentanStockYRecalculanTotal() {
+        Categoria categoria = new Categoria();
+        categoria.setNombre("Percusión");
+        categoria.setSlug("percusion");
+        categoriaRepository.save(categoria);
+
+        Producto producto = new Producto();
+        producto.setCodigo("PER-001");
+        producto.setNombre("Batería Test");
+        producto.setMarca("Marca Test");
+        producto.setPrecio(100000);
+        producto.setStock(5);
+        producto.setCategoria(categoria);
+        productoRepository.save(producto);
+
+        Usuario cliente = new Usuario();
+        cliente.setRun("22222222-2");
+        cliente.setNombre("Cliente Test");
+        cliente.setEmail("cliente.boleta@sonidovivo.cl");
+        cliente.setPassword("123456");
+        cliente.setRol(Rol.CLIENTE);
+        usuarioRepository.save(cliente);
+
+        var creada = boletaService.crear(
+                new BoletaRequest(List.of(new DetalleBoletaRequest(producto.getId(), 2))),
+                cliente);
+        var actualizada = boletaService.actualizar(
+                creada.id(),
+                new BoletaRequest(List.of(new DetalleBoletaRequest(producto.getId(), 3))));
+
+        assertThat(actualizada.numero()).isEqualTo(creada.numero());
+        assertThat(actualizada.total()).isEqualTo(300000);
+        assertThat(productoRepository.findById(producto.getId()).orElseThrow().getStock()).isEqualTo(2);
+
+        boletaService.anular(creada.id());
+
+        assertThat(boletaRepository.findById(creada.id())).isEmpty();
+        assertThat(productoRepository.findById(producto.getId()).orElseThrow().getStock()).isEqualTo(5);
     }
 }

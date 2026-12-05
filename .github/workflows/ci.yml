@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "URL base del backend para el build del frontend (ej. http://18.214.80.17:8081/api/v1)"
+        description: "URL base del backend para el build del frontend (ej. https://api.ejemplo.cl/api/v1)"
         required: false
         type: string
 
@@ -50,7 +50,9 @@ jobs:
           cat <<'EOF' > ../artifact-backend/app.env.example
           SERVER_PORT=8081
           SPRING_PROFILES_ACTIVE=prod
-          DB_URL=jdbc:mysql://<HOST_DB>:3306/sonidovivo
+          # Define DB_URL or HOST_DB; DB_URL takes precedence when both are set.
+          # DB_URL=jdbc:mysql://<HOST_DB>:3306/sonidovivo
+          HOST_DB=<HOST_DB>
           DB_USER=appuser
           DB_PASSWORD=cambia_esta_clave
           JWT_SECRET=cambia_este_secreto_jwt_largo
@@ -118,7 +120,7 @@ jobs:
             RESOLVED_API_URL="${{ vars.VITE_API_URL }}"
           fi
           if [ -z "$RESOLVED_API_URL" ]; then
-            RESOLVED_API_URL="http://18.214.80.17:8081/api/v1"
+            RESOLVED_API_URL="/api/v1"
           else
             RESOLVED_API_URL="${RESOLVED_API_URL%/}"
             case "$RESOLVED_API_URL" in
@@ -127,7 +129,7 @@ jobs:
             esac
           fi
 
-          echo "Using VITE_API_URL=$RESOLVED_API_URL"
+          echo "Building frontend with the configured VITE_API_URL"
           VITE_API_URL="$RESOLVED_API_URL" npm run build
 
           mkdir -p ../artifact-frontend/deploy
