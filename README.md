@@ -120,8 +120,3 @@ Si quieres modificar el código o ejecutar las pruebas, consulta la guía del [f
 
 La instancia EC2 que ejecuta la API debe estar encendida. La base de datos local y la de AWS son distintas; sus datos no se comparten.
 
-## Configuración para despliegue
-
-En producción, configura el backend con `SPRING_PROFILES_ACTIVE=prod` y una URL JDBC de Amazon RDS en `DB_URL`, por ejemplo `jdbc:mysql://<HOST_DB>:3306/sonidovivo`. También puedes definir solo `HOST_DB`; el perfil `prod` compone la URL con ese host. Mantén `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` como variables seguras del servidor, no en el repositorio ni en el artefacto.
-
-Para compilar el frontend, define `VITE_API_URL` en las variables del repositorio de GitHub o indica `api_url` al ejecutar manualmente el workflow. El valor puede incluir o no el sufijo `/api/v1`.
